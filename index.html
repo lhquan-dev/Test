@@ -2,7 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kho Củ Sen" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23065f46'/%3E%3Cpath d='M32 48V28m0 0c0-8 7-14 15-14 0 8-6 14-15 14zm0 4c0-7-6-12-13-12 0 7 5 12 13 12z' stroke='%23a7f3d0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23065f46'/%3E%3Cpath d='M90 135V78m0 0c0-22 20-39 42-39 0 22-17 39-42 39zm0 12c0-20-17-34-37-34 0 20 14 34 37 34z' stroke='%23a7f3d0' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <title>Quản Lý Kho Củ Sen Tươi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -39,6 +46,40 @@
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      font-variant-numeric: tabular-nums;
+      overscroll-behavior-y: none;
+    }
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+    button, a, label, select, input {
+      touch-action: manipulation;
+    }
+    /* Chống iOS Safari tự phóng to màn hình khi chạm ô nhập < 16px */
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    .safe-pt {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .safe-pb {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .mob-fab-pos {
+      bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    .mob-body-pad {
+      padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 1024px) {
+      .mob-body-pad {
+        padding-bottom: 2.5rem;
+      }
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -80,32 +121,32 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-24 lg:pb-10">
+<body class="min-h-screen mob-body-pad">
 
   <!-- ==================== HEADER ==================== -->
-  <header id="app-header" class="sticky top-0 z-30 bg-lotus-800 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 shrink-0">
-          <i data-lucide="sprout" class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-200"></i>
+  <header id="app-header" class="sticky top-0 z-30 bg-lotus-800 text-white shadow-md safe-pt">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 min-h-14 sm:min-h-16 py-2 flex flex-nowrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 shrink-0">
+          <i data-lucide="sprout" class="w-4 h-4 sm:w-6 sm:h-6 text-emerald-200"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Kho Củ Sen Tươi</h1>
-          <div class="flex items-center gap-1.5 text-[11px] text-emerald-100/90">
-            <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse" id="sync-dot"></span>
+          <h1 class="text-xs sm:text-base font-extrabold tracking-tight truncate">Kho Củ Sen</h1>
+          <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-100/90">
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0" id="sync-dot"></span>
             <span id="sync-text" class="font-medium truncate">Đang kết nối...</span>
           </div>
         </div>
       </div>
 
       <!-- Module Switcher (Thu Hoạch <-> Bán Hàng) -->
-      <div class="inline-flex items-center bg-lotus-900/70 p-1 rounded-xl border border-white/15 shrink-0">
-        <button onclick="switchModule('harvest')" id="mod-btn-harvest" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5">
-          <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
+      <div class="inline-flex items-center bg-lotus-900/70 p-0.5 sm:p-1 rounded-xl border border-white/15 shrink-0">
+        <button onclick="switchModule('harvest')" id="mod-btn-harvest" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+          <i data-lucide="sprout" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Thu Hoạch</span>
         </button>
-        <button onclick="switchModule('sales')" id="mod-btn-sales" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5">
-          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+        <button onclick="switchModule('sales')" id="mod-btn-sales" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Bán Hàng</span>
           <span id="mod-badge-sales" class="hidden px-1.5 py-0.5 leading-none text-[10px] font-black rounded-full bg-amber-400 text-slate-900">0</span>
         </button>
@@ -146,6 +187,14 @@
       </nav>
     </div>
   </header>
+
+  <!-- ==================== NETWORK / OFFLINE BANNER ==================== -->
+  <div id="network-banner" class="hidden bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+      <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
+      <span id="network-banner-text">Đang mất mạng — Dữ liệu tạm lưu trên máy và sẽ tự đồng bộ khi có 4G/Wi-Fi.</span>
+    </div>
+  </div>
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main id="app-main" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
@@ -829,7 +878,7 @@
   </main>
 
   <!-- ==================== MOBILE BOTTOM NAV: THU HOẠCH (4 TABS) ==================== -->
-  <nav id="mob-nav-harvest" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16">
+  <nav id="mob-nav-harvest" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 min-h-16 safe-pb no-print">
     <button onclick="switchTab('operations')" data-tab="operations" class="mob-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500">
       <i data-lucide="scale" class="w-5 h-5"></i>
       <span>Kho</span>
@@ -850,7 +899,7 @@
   </nav>
 
   <!-- ==================== MOBILE BOTTOM NAV: BÁN HÀNG (4 TABS) ==================== -->
-  <nav id="mob-nav-sales" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16">
+  <nav id="mob-nav-sales" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 min-h-16 safe-pb no-print">
     <button onclick="switchTab('sales_orders')" data-tab="sales_orders" class="mob-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500">
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
       <span>Đơn Hàng</span>
@@ -870,22 +919,29 @@
     </button>
   </nav>
 
+  <!-- ==================== MOBILE FLOATING ACTION BUTTON (FAB) ==================== -->
+  <button id="mobile-fab" onclick="onMobileFabClick()" class="lg:hidden fixed right-4 mob-fab-pos z-30 px-4 py-3 rounded-2xl bg-lotus-600 hover:bg-lotus-700 active:scale-95 text-white font-extrabold text-xs shadow-xl shadow-lotus-900/25 border border-emerald-400/40 flex items-center gap-1.5 transition no-print">
+    <i data-lucide="plus" class="w-5 h-5"></i>
+    <span id="mobile-fab-label">Cân mới</span>
+  </button>
+
   <!-- ==================== MODALS ==================== -->
 
   <!-- MODAL BƯỚC 1: CÂN THÔ KHI XE LÊN KHO -->
-  <div id="modal-weighing" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
+  <div id="modal-weighing" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="modal-weighing-title" class="text-base sm:text-lg font-extrabold">Bước 1: Cân Thô Khi Xe Lên Kho</h3>
           <p class="text-xs text-emerald-100">Ghi nhận cân thô cả vỏ — chiều mới cân bì trừ sau</p>
         </div>
-        <button onclick="closeModal('modal-weighing')" class="p-1.5 rounded-xl hover:bg-white/15">
+        <button type="button" onclick="closeModal('modal-weighing')" class="p-2 rounded-xl hover:bg-white/15">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="form-weighing" onsubmit="handleSaveWeighing(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4">
+      <form id="form-weighing" onsubmit="handleSaveWeighing(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Ngày cân</label>
@@ -950,11 +1006,11 @@
               <span id="w-cu-sum-badge" class="text-xs font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-lg">= 0 kg</span>
             </div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-[11px] font-bold text-slate-600">Cân thô cả vỏ (kg)</label>
-                <button type="button" onclick="appendPlus('w-cu-gross')" class="text-[11px] font-extrabold text-emerald-700 hover:underline">+ Cộng mã</button>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Cân thô cả vỏ (kg) — bấm + để cộng nhiều mã</label>
+              <div class="flex items-stretch gap-1.5">
+                <input type="text" inputmode="decimal" id="w-cu-gross" oninput="updateWeighingPreview()" placeholder="VD: 35+42.5" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" onclick="appendPlus('w-cu-gross')" class="px-3.5 min-w-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xl shadow-sm shrink-0" title="Cộng thêm mã cân">+</button>
               </div>
-              <input type="text" inputmode="decimal" id="w-cu-gross" oninput="updateWeighingPreview()" placeholder="VD: 35+42.5 hoặc 35 42.5" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Củ Sen (đ/kg)</label>
@@ -978,11 +1034,11 @@
               <span id="w-giong-sum-badge" class="text-xs font-black text-teal-700 bg-teal-100 px-2 py-0.5 rounded-lg">= 0 kg</span>
             </div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-[11px] font-bold text-slate-600">Cân thô cả vỏ (kg)</label>
-                <button type="button" onclick="appendPlus('w-giong-gross')" class="text-[11px] font-extrabold text-teal-700 hover:underline">+ Cộng mã</button>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Cân thô cả vỏ (kg) — bấm + để cộng nhiều mã</label>
+              <div class="flex items-stretch gap-1.5">
+                <input type="text" inputmode="decimal" id="w-giong-gross" oninput="updateWeighingPreview()" placeholder="VD: 15+20" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" onclick="appendPlus('w-giong-gross')" class="px-3.5 min-w-[48px] rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black text-xl shadow-sm shrink-0" title="Cộng thêm mã cân">+</button>
               </div>
-              <input type="text" inputmode="decimal" id="w-giong-gross" oninput="updateWeighingPreview()" placeholder="VD: 15+20 hoặc 15 20" class="w-full px-3 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Sen Giống (đ/kg)</label>
@@ -1003,9 +1059,10 @@
           <input type="text" id="w-note" placeholder="VD: 3 bao xanh, 1 sọt đỏ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button type="button" onclick="closeModal('modal-weighing')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Hủy</button>
-          <button type="submit" id="btn-save-weighing" class="px-6 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-md">
+        </div>
+        <div class="shrink-0 px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-end gap-2 safe-pb">
+          <button type="button" onclick="closeModal('modal-weighing')" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Hủy</button>
+          <button type="submit" id="btn-save-weighing" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md">
             Lưu Cân Thô (Chờ Cân Bì)
           </button>
         </div>
@@ -1014,19 +1071,19 @@
   </div>
 
   <!-- MODAL BƯỚC 2: NHẬP BÌ & CHỐT KÝ (GỌN GÀNG - KHÔNG SỬA ĐƠN GIÁ) -->
-  <div id="modal-tare" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
+  <div id="modal-tare" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold">Bước 2: Nhập Bì &amp; Chốt Ký Thực Tế</h3>
           <p id="tare-header-sub" class="text-xs text-amber-100 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('modal-tare')" class="p-1.5 rounded-xl hover:bg-white/15">
+        <button type="button" onclick="closeModal('modal-tare')" class="p-2 rounded-xl hover:bg-white/15">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
         <!-- Củ sen tare block -->
         <div id="tare-cu-box" class="hidden p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -1034,11 +1091,11 @@
             <span id="tare-cu-meta" class="text-xs font-bold text-emerald-700"></span>
           </div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-bold text-slate-600">Trọng lượng bì / vỏ (kg)</label>
-              <button type="button" onclick="appendPlus('tare-cu-input')" class="text-xs font-extrabold text-emerald-700 hover:underline">+ Cộng sọt/bao</button>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Trọng lượng bì / vỏ (kg) — bấm + để cộng sọt/bao</label>
+            <div class="flex items-stretch gap-1.5">
+              <input type="text" inputmode="decimal" id="tare-cu-input" oninput="updateTarePreview()" placeholder="VD: 2.5+2 (0 nếu ko bì)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" onclick="appendPlus('tare-cu-input')" class="px-4 min-w-[50px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xl shadow-sm shrink-0" title="Cộng thêm sọt/bao">+</button>
             </div>
-            <input type="text" inputmode="decimal" id="tare-cu-input" oninput="updateTarePreview()" placeholder="VD: 2.5+2 hoặc 2.5 2 (0 nếu không bì)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-emerald-200">
             <span id="tare-cu-label" class="text-xs font-bold text-slate-600">Số ký thực tế:</span>
@@ -1053,40 +1110,38 @@
             <span id="tare-giong-meta" class="text-xs font-bold text-teal-700"></span>
           </div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-bold text-slate-600">Trọng lượng bì / vỏ (kg)</label>
-              <button type="button" onclick="appendPlus('tare-giong-input')" class="text-xs font-extrabold text-teal-700 hover:underline">+ Cộng sọt/bao</button>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Trọng lượng bì / vỏ (kg) — bấm + để cộng sọt/bao</label>
+            <div class="flex items-stretch gap-1.5">
+              <input type="text" inputmode="decimal" id="tare-giong-input" oninput="updateTarePreview()" placeholder="VD: 1.5+1.5 (0 nếu ko bì)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button type="button" onclick="appendPlus('tare-giong-input')" class="px-4 min-w-[50px] rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black text-xl shadow-sm shrink-0" title="Cộng thêm sọt/bao">+</button>
             </div>
-            <input type="text" inputmode="decimal" id="tare-giong-input" oninput="updateTarePreview()" placeholder="VD: 1.5+1.5 hoặc 1.5 1.5 (0 nếu không bì)" class="w-full px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-teal-200">
             <span id="tare-giong-label" class="text-xs font-bold text-slate-600">Số ký thực tế:</span>
             <span id="tare-giong-net" class="text-lg font-black text-teal-700">0 kg</span>
           </div>
         </div>
+      </div>
 
-        <!-- Read-only Estimated Total -->
-        <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-1.5">
-          <div class="flex justify-between text-xs text-slate-300">
-            <span>Tiền sen (theo giá đã chốt Bước 1):</span>
-            <span id="tare-preview-sen" class="font-bold text-white">0đ</span>
+      <!-- Sticky Footer -->
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 space-y-2.5 safe-pb">
+        <div class="p-3 rounded-2xl bg-slate-900 text-white space-y-1">
+          <div class="flex justify-between text-[11px] sm:text-xs text-slate-300">
+            <span>Tiền sen: <b id="tare-preview-sen" class="text-white">0đ</b></span>
+            <span>Xăng: <b id="tare-preview-fuel" class="text-amber-300">0đ</b></span>
           </div>
-          <div class="flex justify-between text-xs text-slate-300">
-            <span>Tiền xăng hỗ trợ:</span>
-            <span id="tare-preview-fuel" class="font-bold text-amber-300">0đ</span>
-          </div>
-          <div class="pt-2 mt-1 border-t border-slate-700 flex justify-between items-center">
-            <span class="text-xs font-extrabold uppercase text-emerald-300">Tổng tiền công dự kiến:</span>
+          <div class="pt-1 border-t border-slate-700 flex justify-between items-center">
+            <span class="text-xs font-extrabold uppercase text-emerald-300">Tổng công dự kiến:</span>
             <span id="tare-preview-total" class="text-xl font-black text-emerald-300">0đ</span>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button type="button" id="btn-tare-wait" onclick="saveTare(false)" class="py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm">
-            Chốt Bì (Chờ Trả Tiền)
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-tare-wait" onclick="saveTare(false)" class="py-3 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm">
+            Chốt Bì (Chờ Trả)
           </button>
-          <button type="button" id="btn-tare-pay" onclick="saveTare(true)" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">
-            Chốt Bì &amp; Tính Tiền Luôn
+          <button type="button" id="btn-tare-pay" onclick="saveTare(true)" class="py-3 px-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm">
+            Chốt &amp; Tính Tiền
           </button>
         </div>
       </div>
@@ -1094,19 +1149,19 @@
   </div>
 
   <!-- MODAL BƯỚC 3: TÍNH TIỀN & TRỪ NỢ TIỀN LẺ -->
-  <div id="modal-pay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-sky-700 text-white flex items-center justify-between shrink-0">
+  <div id="modal-pay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-sky-700 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="pay-modal-title" class="text-base sm:text-lg font-extrabold">Bước 3: Tính Tiền &amp; Trừ Nợ</h3>
           <p id="pay-modal-sub" class="text-xs text-sky-100 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('modal-pay')" class="p-1.5 rounded-xl hover:bg-white/15">
+        <button type="button" onclick="closeModal('modal-pay')" class="p-2 rounded-xl hover:bg-white/15">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
         <!-- Slip Breakdown -->
         <div id="pay-breakdown" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs sm:text-sm"></div>
 
@@ -1124,27 +1179,25 @@
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
           <span id="pay-over-warning-text"></span>
         </div>
+      </div>
 
-        <!-- Final Payment Summary -->
-        <div id="pay-summary-card" class="p-4 rounded-2xl bg-emerald-900 text-white space-y-1.5">
-          <div class="flex justify-between text-xs text-emerald-200">
-            <span>Tổng tiền công (Sen + Xăng):</span>
-            <span id="pay-sum-gross" class="font-bold text-white">0đ</span>
+      <!-- Sticky Footer -->
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 space-y-2.5 safe-pb">
+        <div id="pay-summary-card" class="p-3 rounded-2xl bg-emerald-900 text-white space-y-1">
+          <div class="flex justify-between text-[11px] sm:text-xs text-emerald-200">
+            <span>Tổng công: <b id="pay-sum-gross" class="text-white">0đ</b></span>
+            <span class="text-amber-300">Trừ nợ: <b id="pay-sum-deduct">- 0đ</b></span>
           </div>
-          <div class="flex justify-between text-xs text-amber-300">
-            <span>Tổng trừ nợ hôm nay:</span>
-            <span id="pay-sum-deduct" class="font-bold">- 0đ</span>
-          </div>
-          <div class="pt-2 mt-1 border-t border-emerald-700 flex justify-between items-center">
+          <div class="pt-1 border-t border-emerald-700 flex justify-between items-center">
             <span class="text-xs font-extrabold uppercase text-emerald-200">TIỀN MẶT THỰC TRẢ:</span>
-            <span id="pay-sum-final" class="text-2xl font-black text-white">0đ</span>
+            <span id="pay-sum-final" class="text-xl sm:text-2xl font-black text-white">0đ</span>
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('modal-pay')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Đóng</button>
-          <button type="button" id="btn-confirm-pay" onclick="confirmPayment()" class="px-6 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Xác Nhận Đã Trả Tiền
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-pay')" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Đóng</button>
+          <button type="button" id="btn-confirm-pay" onclick="confirmPayment()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Xác Nhận Đã Trả
           </button>
         </div>
       </div>
@@ -1224,8 +1277,8 @@
   </div>
 
   <!-- MODAL SỔ CHI TIẾT CÔNG NỢ -->
-  <div id="modal-debt-history" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modal-debt-history" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="dh-title" class="text-base font-extrabold">Sổ Chi Tiết Công Nợ</h3>
@@ -1233,7 +1286,7 @@
         </div>
         <button onclick="closeModal('modal-debt-history')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="dh-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+      <div id="dh-list" class="modal-scroll p-4 overflow-y-auto space-y-2.5 flex-1 safe-pb"></div>
     </div>
   </div>
 
@@ -1290,17 +1343,17 @@
   <!-- ==================== SALES MODALS ==================== -->
 
   <!-- MODAL TẠO / SỬA ĐƠN BÁN HÀNG -->
-  <div id="modal-sales-order" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[93vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
+  <div id="modal-sales-order" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-3xl max-h-[94dvh] sm:max-h-[93dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="modal-so-title" class="text-base sm:text-lg font-extrabold">Tạo Đơn Bán Hàng Mới</h3>
           <p class="text-xs text-emerald-100">Đóng bọc 20/30/35kg hoặc ký lẻ • Tính phí xe theo ký hoặc trọn gói</p>
         </div>
-        <button onclick="closeModal('modal-sales-order')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeModal('modal-sales-order')" class="p-2 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Ngày đơn / giao</label>
@@ -1395,32 +1448,31 @@
           <input type="text" id="so-note" placeholder="VD: Giao chuyến 4h sáng, để bao xanh riêng..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
         </div>
 
-        <!-- Live Order Totals -->
-        <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-1.5">
-          <div class="flex justify-between text-xs text-slate-300">
-            <span>Tổng số lượng đóng hàng:</span>
-            <span id="so-prev-qty" class="font-bold text-white">0 bọc • 0 kg</span>
+      </div>
+
+      <!-- Sticky Order Footer -->
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 space-y-2.5 safe-pb">
+        <div class="p-3 rounded-2xl bg-slate-900 text-white space-y-1">
+          <div class="flex flex-wrap justify-between gap-x-3 text-[11px] sm:text-xs text-slate-300">
+            <span>Đóng: <b id="so-prev-qty" class="text-white">0 bọc • 0 kg</b></span>
+            <span>Hàng: <b id="so-prev-goods" class="text-white">0đ</b></span>
           </div>
-          <div class="flex justify-between text-xs text-slate-300">
-            <span>Tiền hàng:</span>
-            <span id="so-prev-goods" class="font-bold text-white">0đ</span>
+          <div class="flex justify-between text-[11px] sm:text-xs text-slate-300">
+            <span id="so-prev-ship-title" class="truncate pr-2">Phí vận chuyển (Khách trả):</span>
+            <span id="so-prev-ship" class="font-bold text-amber-300 shrink-0">0đ</span>
           </div>
-          <div class="flex justify-between text-xs text-slate-300">
-            <span id="so-prev-ship-title">Phí vận chuyển (Khách trả):</span>
-            <span id="so-prev-ship" class="font-bold text-amber-300">0đ</span>
-          </div>
-          <div class="pt-2 mt-1 border-t border-slate-700 flex justify-between items-center">
-            <span class="text-xs font-extrabold uppercase text-emerald-300">KHÁCH PHẢI TRẢ (HÓA ĐƠN):</span>
+          <div class="pt-1 border-t border-slate-700 flex justify-between items-center">
+            <span class="text-xs font-extrabold uppercase text-emerald-300">HÓA ĐƠN KHÁCH:</span>
             <span id="so-prev-total" class="text-xl font-black text-emerald-300">0đ</span>
           </div>
         </div>
 
-        <div id="so-action-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm">
-            Lưu Đặt Hàng (Chờ Đóng)
+        <div id="so-action-buttons" class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm">
+            Lưu Đặt (Chờ Đóng)
           </button>
-          <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">
-            Chốt Lên Xe Giao Hàng
+          <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm">
+            Chốt Lên Xe Giao
           </button>
         </div>
       </div>
@@ -1476,17 +1528,17 @@
   </div>
 
   <!-- MODAL THU TIỀN KHÁCH: CHỐT NHÓM ĐƠN HOẶC TRẢ GỐI ĐẦU -->
-  <div id="modal-cust-pay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-sky-700 text-white flex items-center justify-between shrink-0">
+  <div id="modal-cust-pay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-sky-700 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="cp-title" class="text-base sm:text-lg font-extrabold">Thu Tiền / Chốt Sổ Khách</h3>
           <p id="cp-sub" class="text-xs text-sky-100 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('modal-cust-pay')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeModal('modal-cust-pay')" class="p-2 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
         <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
           <button type="button" id="cp-tab-group" onclick="setCustPayMode('thu_gop')" class="py-2 rounded-lg text-xs font-extrabold transition">1. Chốt theo nhóm đơn</button>
           <button type="button" id="cp-tab-lump" onclick="setCustPayMode('goi_dau')" class="py-2 rounded-lg text-xs font-extrabold transition">2. Trả gối đầu (Cục tiền tròn)</button>
@@ -1534,24 +1586,24 @@
           <input type="text" id="cp-note" placeholder="VD: CK Vietcombank đợt 1 tháng 12..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
         </div>
 
-        <div class="p-4 rounded-2xl bg-emerald-900 text-white space-y-1.5">
-          <div class="flex justify-between text-xs text-emerald-200">
-            <span>Tổng nợ hiện tại của khách:</span>
-            <span id="cp-sum-debt" class="font-bold text-white">0đ</span>
+      </div>
+
+      <!-- Sticky Cust Pay Footer -->
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 space-y-2.5 safe-pb">
+        <div class="p-3 rounded-2xl bg-emerald-900 text-white space-y-1">
+          <div class="flex justify-between text-[11px] sm:text-xs text-emerald-200">
+            <span>Tổng nợ: <b id="cp-sum-debt" class="text-white">0đ</b></span>
+            <span class="text-amber-300">Thu lần này: <b id="cp-sum-pay" class="text-white text-sm">0đ</b></span>
           </div>
-          <div class="flex justify-between text-xs text-amber-300">
-            <span>Số tiền thu lần này:</span>
-            <span id="cp-sum-pay" class="font-black text-lg text-white">0đ</span>
-          </div>
-          <div class="pt-2 mt-1 border-t border-emerald-700 flex justify-between items-center">
-            <span class="text-xs font-extrabold uppercase text-emerald-200">NỢ CÒN GỐI LẠI SAU THU:</span>
+          <div class="pt-1 border-t border-emerald-700 flex justify-between items-center">
+            <span class="text-xs font-extrabold uppercase text-emerald-200">CÒN GỐI LẠI:</span>
             <span id="cp-sum-remain" class="text-xl font-black text-amber-300">0đ</span>
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('modal-cust-pay')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Đóng</button>
-          <button type="button" id="btn-confirm-cust-pay" onclick="confirmCustomerPayment()" class="px-6 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-md">
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-cust-pay')" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Đóng</button>
+          <button type="button" id="btn-confirm-cust-pay" onclick="confirmCustomerPayment()" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md">
             Xác Nhận Thu Tiền
           </button>
         </div>
@@ -1560,8 +1612,8 @@
   </div>
 
   <!-- MODAL LỊCH SỬ THU TIỀN KHÁCH -->
-  <div id="modal-cust-history" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modal-cust-history" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="ch-title" class="text-base font-extrabold">Lịch Sử Thu Tiền Khách</h3>
@@ -1569,7 +1621,7 @@
         </div>
         <button onclick="closeModal('modal-cust-history')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="ch-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+      <div id="ch-list" class="modal-scroll p-4 overflow-y-auto space-y-2.5 flex-1 safe-pb"></div>
     </div>
   </div>
 
@@ -1613,8 +1665,8 @@
   </div>
 
   <!-- MODAL XUẤT HÓA ĐƠN GỘP LINH HOẠT THEO NGÀY / CHỌN ĐƠN -->
-  <div id="modal-sales-invoice" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modal-sales-invoice" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-4xl max-h-[95dvh] sm:max-h-[94dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 bg-indigo-800 text-white flex items-center justify-between shrink-0 no-print">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold">Xuất Hóa Đơn Linh Hoạt (Đơn Lẻ / Gộp Chọn Ngày)</h3>
@@ -1623,7 +1675,7 @@
         <button onclick="closeModal('modal-sales-invoice')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
         <!-- Selection Controls -->
         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3 no-print">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1671,7 +1723,7 @@
         <div id="sales-invoice-print" class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 space-y-4 text-slate-900"></div>
       </div>
 
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0 no-print">
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-2 shrink-0 no-print safe-pb">
         <button onclick="closeModal('modal-sales-invoice')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Đóng</button>
         <button onclick="copyTruckManifestZalo()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center gap-1.5" title="Chỉ chép số bọc &amp; ký, không hiện giá tiền">
           <i data-lucide="truck" class="w-4 h-4"></i> Gửi Nhà Xe (ko giá)
@@ -1721,6 +1773,9 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
       collection,
       doc,
       addDoc,
@@ -1783,6 +1838,7 @@
       activeTab: 'operations',
       opStage: 'cho_can_bi',
       opDateFilter: 'all',
+      opDoneLimit: 30,
       editingSlip: null,
       digMode: 'solo',
       selectedGroupWorkerIds: [],
@@ -1805,6 +1861,7 @@
       },
       salesStage: 'dat_hang',
       salesDateFilter: 'all',
+      salesDoneLimit: 30,
       editingOrder: null,
       soOrderSource: 'khach_dat',
       soItems: [],
@@ -1977,14 +2034,14 @@
         const modal = document.getElementById('modal-confirm');
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-msg').textContent = msg;
-        modal.classList.remove('hidden');
+        openModal('modal-confirm');
         lucide.createIcons();
 
         const okBtn = document.getElementById('confirm-ok');
         const cancelBtn = document.getElementById('confirm-cancel');
 
         const cleanup = (val) => {
-          modal.classList.add('hidden');
+          closeModal('modal-confirm');
           okBtn.onclick = null;
           cancelBtn.onclick = null;
           resolve(val);
@@ -2006,9 +2063,56 @@
       else if (prefix === 'inv') onInvoiceDateManualChange();
     };
 
+    const ALL_MODAL_IDS = [
+      'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
+      'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
+      'modal-sales-order', 'modal-customer', 'modal-cust-pay',
+      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-confirm'
+    ];
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      el.querySelectorAll('.modal-scroll').forEach(sc => { sc.scrollTop = 0; });
+    }
+
     window.closeModal = function(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      const anyOpen = ALL_MODAL_IDS.some(mid => {
+        const m = document.getElementById(mid);
+        return m && !m.classList.contains('hidden');
+      });
+      if (!anyOpen) document.body.classList.remove('modal-open');
     };
+
+    function renderPhoneBadge(phone, emptyText = 'Chưa có SĐT') {
+      const raw = String(phone || '').trim();
+      if (!raw) return `<span class="text-xs text-slate-400">${escapeHtml(emptyText)}</span>`;
+      const tel = raw.replace(/[^\d+]/g, '');
+      if (!tel) return `<span class="text-xs text-slate-500">${escapeHtml(raw)}</span>`;
+      return `<a href="tel:${escapeHtml(tel)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200/80"><i data-lucide="phone" class="w-3 h-3 shrink-0"></i><span>${escapeHtml(raw)}</span></a>`;
+    }
+
+    function updateNetworkBanner() {
+      const banner = document.getElementById('network-banner');
+      const textEl = document.getElementById('network-banner-text');
+      if (!banner || !textEl) return;
+      if (useLocalFallback) {
+        banner.className = 'bg-rose-600 text-white text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
+        textEl.textContent = 'Chế độ lưu cục bộ trên máy này (KHÔNG đồng bộ sang máy khác). Kiểm tra mạng và tải lại trang.';
+        banner.classList.remove('hidden');
+      } else if (!navigator.onLine) {
+        banner.className = 'bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
+        textEl.textContent = 'Đang mất mạng — Dữ liệu tạm lưu an toàn trên máy và sẽ tự đồng bộ lên đám mây khi có sóng.';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
 
     window.setInputVal = function(id, val) {
       const el = document.getElementById(id);
@@ -2195,7 +2299,11 @@
       const listen = (name) => {
         onSnapshot(colRef(name), snap => {
           state[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
+          if (!navigator.onLine || snap.metadata?.fromCache && !navigator.onLine) {
+            updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
+          } else {
+            updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
+          }
           scheduleRefreshUI();
         }, err => {
           console.error(`Snapshot ${name}:`, err);
@@ -2457,9 +2565,25 @@
         return;
       }
 
+      window.addEventListener('online', () => {
+        updateSync('Đã kết nối lại đám mây', 'bg-emerald-400');
+        updateNetworkBanner();
+      });
+      window.addEventListener('offline', () => {
+        updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
+        updateNetworkBanner();
+      });
+
       try {
         const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
+        try {
+          db = initializeFirestore(app, {
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+          });
+        } catch (cacheErr) {
+          console.warn('Persistent cache fallback:', cacheErr);
+          db = getFirestore(app);
+        }
         auth = getAuth(app);
 
         const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
@@ -2468,21 +2592,27 @@
           : await signInAnonymously(auth);
         currentUser = cred.user;
 
-        const metaSnap = await getDoc(docRef('settings', 'prices'));
-        if (!metaSnap.exists() || !metaSnap.data()?.initialized) {
-          await setDoc(docRef('settings', 'prices'), {
-            cuSenPrice: 4000,
-            senGiongPrice: 5000,
-            initialized: true
-          }, { merge: true });
-          await seedSampleData();
+        try {
+          const metaSnap = await getDoc(docRef('settings', 'prices'));
+          if (!metaSnap.exists() || !metaSnap.data()?.initialized) {
+            await setDoc(docRef('settings', 'prices'), {
+              cuSenPrice: 4000,
+              senGiongPrice: 5000,
+              initialized: true
+            }, { merge: true });
+            await seedSampleData();
+          }
+        } catch (seedErr) {
+          console.warn('Bỏ qua kiểm tra dữ liệu mẫu khi mạng yếu/offline:', seedErr);
         }
 
         subscribeSharedCollections();
+        updateNetworkBanner();
       } catch (err) {
         console.error('Lỗi kết nối đám mây, chuyển sang lưu cục bộ:', err);
         useLocalFallback = true;
-        updateSync('Lưu trực tiếp trên máy', 'bg-amber-400');
+        updateSync('Lưu cục bộ (không đồng bộ)', 'bg-rose-400');
+        updateNetworkBanner();
         const hasLocal = loadLocalStore();
         if (!hasLocal || !state.settings.initialized) {
           await seedSampleData();
@@ -2493,6 +2623,75 @@
     }
 
     // ==================== UI NAVIGATION & REFRESH ====================
+    function updateAllBadges() {
+      const cntBi = state.weighings.filter(s => s.status === 'cho_can_bi').length;
+      const cntPay = state.weighings.filter(s => s.status === 'cho_tra_tien').length;
+      const cntDone = state.weighings.filter(s => s.status === 'da_tra').length;
+      const elBi = document.getElementById('count-cho_can_bi');
+      const elPay = document.getElementById('count-cho_tra_tien');
+      const elDone = document.getElementById('count-da_tra');
+      if (elBi) elBi.textContent = cntBi;
+      if (elPay) elPay.textContent = cntPay;
+      if (elDone) elDone.textContent = cntDone;
+
+      ['nav-badge-pay', 'mob-badge-pay'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (cntPay > 0) { b.textContent = cntPay; b.classList.remove('hidden'); }
+        else b.classList.add('hidden');
+      });
+
+      const cntDraft = state.salesOrders.filter(o => o.status === 'dat_hang').length;
+      const cntUnpaid = state.salesOrders.filter(o => o.status === 'cho_thu').length;
+      const cntPaid = state.salesOrders.filter(o => o.status === 'da_thu').length;
+      const elD = document.getElementById('sales-count-dat_hang');
+      const elU = document.getElementById('sales-count-cho_thu');
+      const elP = document.getElementById('sales-count-da_thu');
+      if (elD) elD.textContent = cntDraft;
+      if (elU) elU.textContent = cntUnpaid;
+      if (elP) elP.textContent = cntPaid;
+
+      ['mod-badge-sales', 'nav-badge-sales-unpaid', 'mob-badge-sales-unpaid'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (cntUnpaid > 0) { b.textContent = cntUnpaid; b.classList.remove('hidden'); }
+        else b.classList.add('hidden');
+      });
+    }
+
+    function updateMobileFab() {
+      const fab = document.getElementById('mobile-fab');
+      const lbl = document.getElementById('mobile-fab-label');
+      if (!fab || !lbl) return;
+      if (state.activeTab === 'operations') {
+        lbl.textContent = 'Cân mới';
+        fab.classList.remove('hidden');
+      } else if (state.activeTab === 'sales_orders') {
+        lbl.textContent = 'Đơn mới';
+        fab.classList.remove('hidden');
+      } else {
+        fab.classList.add('hidden');
+      }
+    }
+
+    window.onMobileFabClick = function() {
+      if (state.activeTab === 'sales_orders') openSalesOrderModal();
+      else openWeighingModal();
+    };
+
+    function renderActiveTabOnly() {
+      switch (state.activeTab) {
+        case 'operations': renderOperationsTab(); break;
+        case 'workers': renderWorkersTab(); break;
+        case 'settings': renderSettingsTab(); break;
+        case 'reports': renderReportsTab(); break;
+        case 'sales_orders': renderSalesOrdersTab(); break;
+        case 'sales_customers': renderSalesCustomersTab(); break;
+        case 'sales_settings': renderSalesSettingsTab(); break;
+        case 'sales_reports': renderSalesReportsTab(); break;
+      }
+    }
+
     function refreshAllUI() {
       state.workers.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
       state.ponds.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
@@ -2504,19 +2703,15 @@
       state.salesOrders.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
       state.customerPayments.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
 
+      updateAllBadges();
       populateSelects();
       populateSalesSelects();
-      renderGroupWorkerChips();
-      renderOperationsTab();
-      renderWorkersTab();
-      renderSettingsTab();
-      renderReportsTab();
+      renderActiveTabOnly();
 
-      renderSalesOrdersTab();
-      renderSalesCustomersTab();
-      renderSalesSettingsTab();
-      renderSalesReportsTab();
-
+      const wgModal = document.getElementById('modal-weighing');
+      if (wgModal && !wgModal.classList.contains('hidden')) {
+        renderGroupWorkerChips();
+      }
       const custHistModal = document.getElementById('modal-cust-history');
       if (custHistModal && !custHistModal.classList.contains('hidden') && state.custHistoryCustomerId) {
         renderCustHistoryContent(state.custHistoryCustomerId);
@@ -2552,8 +2747,8 @@
 
       if (navH) navH.className = isSales ? 'hidden items-center gap-1 bg-lotus-900/60 p-1 rounded-xl' : 'hidden lg:flex items-center gap-1 bg-lotus-900/60 p-1 rounded-xl';
       if (navS) navS.className = isSales ? 'hidden lg:flex items-center gap-1 bg-lotus-900/60 p-1 rounded-xl' : 'hidden items-center gap-1 bg-lotus-900/60 p-1 rounded-xl';
-      if (mobH) mobH.className = isSales ? 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 h-16' : 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16';
-      if (mobS) mobS.className = isSales ? 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16' : 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 h-16';
+      if (mobH) mobH.className = isSales ? 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 min-h-16 safe-pb no-print' : 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 min-h-16 safe-pb no-print';
+      if (mobS) mobS.className = isSales ? 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 min-h-16 safe-pb no-print' : 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 min-h-16 safe-pb no-print';
 
       const targetTab = isSales
         ? (keepTab ? state.lastSalesTab : 'sales_orders')
@@ -2583,8 +2778,8 @@
         }`;
       });
 
-      if (tabName === 'reports') renderReportsTab();
-      if (tabName === 'sales_reports') renderSalesReportsTab();
+      updateMobileFab();
+      renderActiveTabOnly();
       lucide.createIcons();
     };
 
@@ -2647,6 +2842,7 @@
 
     window.setOpStage = function(stage) {
       state.opStage = stage;
+      state.opDoneLimit = 30;
       if (stage === 'cho_tra_tien' && state.opDateFilter !== 'all') {
         state.opDateFilter = 'all';
         updateDateFilterButtonsUI();
@@ -2668,6 +2864,7 @@
 
     window.setOpDateFilter = function(mode) {
       state.opDateFilter = mode;
+      state.opDoneLimit = 30;
       updateDateFilterButtonsUI();
       renderOperationsTab();
     };
@@ -2816,7 +3013,10 @@
         return;
       }
 
-      container.innerHTML = filtered.map(s => {
+      const visibleSlips = state.opStage === 'da_tra' ? filtered.slice(0, state.opDoneLimit) : filtered;
+      const hiddenMoreCount = Math.max(0, filtered.length - visibleSlips.length);
+
+      container.innerHTML = visibleSlips.map(s => {
         const isGroup = s.digMode === 'group' || (s.workerIds && s.workerIds.length > 1);
         const isOldPending = s.status === 'cho_tra_tien' && s.date < today;
         const workerLabel = getSlipWorkerNames(s).join(' + ');
@@ -2843,24 +3043,26 @@
         if (s.status === 'cho_can_bi') {
           footerHtml = `
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1">
-                <button onclick="openWeighingModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
-                <button onclick="deleteSlip('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
+              <div class="flex items-center gap-2">
+                <button onclick="openWeighingModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
+                <button onclick="deleteSlip('${s.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600" title="Xóa phiếu"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
-              <button onclick="openTareModal('${s.id}')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                <i data-lucide="scale" class="w-3.5 h-3.5"></i> Nhập Bì &amp; Chốt Ký
+              <button onclick="openTareModal('${s.id}')" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+                <i data-lucide="scale" class="w-4 h-4"></i> Nhập Bì &amp; Chốt
               </button>
             </div>`;
         } else if (s.status === 'cho_tra_tien') {
           footerHtml = `
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1">
-                <button onclick="openTareModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa bì</button>
-                <button onclick="revertSlipToTareWait('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Đưa về bước 1 để sửa cân thô, giá hoặc người đào">Hoàn chờ bì</button>
-                <button onclick="deleteSlip('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="openTareModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa bì</button>
+                  <button onclick="revertSlipToTareWait('${s.id}')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Đưa về bước 1 để sửa cân thô, giá hoặc người đào">Hoàn chờ bì</button>
+                </div>
+                <button onclick="deleteSlip('${s.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 shrink-0" title="Xóa phiếu"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
-              <button onclick="openPayModal(['${s.id}'])" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Tính Tiền &amp; Trả
+              <button onclick="openPayModal(['${s.id}'])" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+                <i data-lucide="banknote" class="w-4 h-4"></i> Tính Tiền &amp; Trả
               </button>
             </div>`;
         } else {
@@ -2874,10 +3076,10 @@
                 <span class="text-emerald-700 font-black text-sm">Thực trả: ${fmtMoney(s.finalCashPaid)}</span>
               </div>
               <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span>Trả ngày: <b>${fmtDateVN(s.paidDate || s.date)}</b></span>
+                <span>Trả: <b>${fmtDateVN(s.paidDate || s.date)}</b></span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="openReceiptModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">In phiếu</button>
-                  <button onclick="cancelPayment('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hủy trả</button>
+                  <button onclick="openReceiptModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">In / Zalo</button>
+                  <button onclick="cancelPayment('${s.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">Hủy trả</button>
                 </div>
               </div>
             </div>`;
@@ -2917,9 +3119,19 @@
             </div>
             ${footerHtml}
           </div>`;
-      }).join('');
+      }).join('') + (hiddenMoreCount > 0 ? `
+        <div class="col-span-full text-center pt-1">
+          <button onclick="loadMoreHarvestDone()" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm shadow-sm">
+            Xem thêm 30 phiếu cũ hơn (còn ${hiddenMoreCount} phiếu)
+          </button>
+        </div>` : '');
       lucide.createIcons();
     }
+
+    window.loadMoreHarvestDone = function() {
+      state.opDoneLimit += 30;
+      renderOperationsTab();
+    };
 
     // ==================== BƯỚC 1: WEIGHING MODAL ====================
     window.openWeighingModal = function(slipId = null) {
@@ -2985,7 +3197,7 @@
 
       renderGroupWorkerChips();
       updateWeighingPreview();
-      document.getElementById('modal-weighing').classList.remove('hidden');
+      openModal('modal-weighing');
       lucide.createIcons();
     };
 
@@ -3189,7 +3401,7 @@
       }
 
       updateTarePreview();
-      document.getElementById('modal-tare').classList.remove('hidden');
+      openModal('modal-tare');
       lucide.createIcons();
       setTimeout(() => {
         const focusEl = slip.cuSenGross > 0
@@ -3435,7 +3647,7 @@
       }).join('');
 
       updatePaySummary();
-      document.getElementById('modal-pay').classList.remove('hidden');
+      openModal('modal-pay');
       lucide.createIcons();
     }
 
@@ -3759,7 +3971,7 @@
           <span class="text-sm font-black uppercase">THỰC NHẬN:</span>
           <span class="text-xl font-black">${fmtMoney(s.finalCashPaid)}</span>
         </div>`;
-      document.getElementById('modal-receipt').classList.remove('hidden');
+      openModal('modal-receipt');
       lucide.createIcons();
     };
 
@@ -3824,7 +4036,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h4 class="text-base font-extrabold text-slate-900">${escapeHtml(w.name)}</h4>
-                  <p class="text-xs text-slate-500">${escapeHtml(w.phone || 'Chưa có SĐT')}</p>
+                  <div class="mt-1">${renderPhoneBadge(w.phone)}</div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button onclick="openWorkerModal('${w.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600" title="Sửa thông tin">
@@ -3861,7 +4073,7 @@
       document.getElementById('wk-note').value = w ? (w.note || '') : '';
       document.getElementById('wk-init-debt').value = 0;
       document.getElementById('wk-init-debt-box').classList.toggle('hidden', Boolean(w));
-      document.getElementById('modal-worker').classList.remove('hidden');
+      openModal('modal-worker');
     };
 
     window.handleSaveWorker = async function(e) {
@@ -3939,7 +4151,7 @@
       document.getElementById('debt-tx-title').textContent = isBorrow ? 'Ghi Mượn / Ứng Tiền' : 'Ghi Trả Nợ Riêng';
       document.getElementById('debt-tx-sub').textContent = `${w.name} • Nợ hiện tại: ${fmtMoney(w.debt)}`;
       document.getElementById('dtx-submit-btn').className = `px-5 py-2 rounded-xl ${isBorrow ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-bold text-sm`;
-      document.getElementById('modal-debt-tx').classList.remove('hidden');
+      openModal('modal-debt-tx');
     };
 
     window.handleSaveDebtTx = async function(e) {
@@ -3985,6 +4197,9 @@
           batch.update(docRef('workers', w.id), { debt: increment(delta) });
           batch.set(doc(colRef('debtLogs')), logData);
           await batch.commit();
+          // Cập nhật lạc quan ngay vào giao diện
+          w.debt = Math.max(0, curDebt + delta);
+          refreshAllUI();
         }
 
         closeModal('modal-debt-tx');
@@ -4086,7 +4301,7 @@
       if (!state.workers.some(x => x.id === workerId)) return;
       state.workerHistoryId = workerId;
       renderWorkerDebtHistoryContent(workerId);
-      document.getElementById('modal-debt-history').classList.remove('hidden');
+      openModal('modal-debt-history');
     };
 
     // ==================== TAB 3: PONDS, PRICES & BACKUP ====================
@@ -4124,7 +4339,7 @@
       document.getElementById('pd-name').value = p ? p.name : '';
       document.getElementById('pd-fuel').value = p ? (p.defaultFuel || 0) : 15000;
       document.getElementById('pd-note').value = p ? (p.note || '') : '';
-      document.getElementById('modal-pond').classList.remove('hidden');
+      openModal('modal-pond');
     };
 
     window.handleSavePond = async function(e) {
@@ -4726,6 +4941,7 @@
 
     window.setSalesStage = function(stage) {
       state.salesStage = stage;
+      state.salesDoneLimit = 30;
       if (stage === 'cho_thu' && state.salesDateFilter !== 'all') {
         state.salesDateFilter = 'all';
         updateSalesDateButtonsUI();
@@ -4747,6 +4963,7 @@
 
     window.setSalesDateFilter = function(mode) {
       state.salesDateFilter = mode;
+      state.salesDoneLimit = 30;
       updateSalesDateButtonsUI();
       renderSalesOrdersTab();
     };
@@ -4948,7 +5165,10 @@
         return;
       }
 
-      container.innerHTML = filtered.map(o => {
+      const visibleOrders = state.salesStage === 'da_thu' ? filtered.slice(0, state.salesDoneLimit) : filtered;
+      const hiddenMoreOrders = Math.max(0, filtered.length - visibleOrders.length);
+
+      container.innerHTML = visibleOrders.map(o => {
         const remain = Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0));
         const isPartial = o.status === 'cho_thu' && (Number(o.paidAmount) || 0) > 0;
         const isOld = o.status === 'cho_thu' && o.date < today;
@@ -4975,41 +5195,43 @@
         let footerHtml = '';
         if (o.status === 'dat_hang') {
           footerHtml = `
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1">
-                <button onclick="openSalesOrderModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
-                <button onclick="duplicateSalesOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold" title="Tạo đơn mới giống đơn này">Tạo lại</button>
-                <button onclick="deleteSalesOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="openSalesOrderModal('${o.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
+                  <button onclick="duplicateSalesOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold" title="Tạo đơn mới giống đơn này">Tạo lại</button>
+                </div>
+                <button onclick="deleteSalesOrder('${o.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 shrink-0" title="Xóa đơn"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
-              <button onclick="deliverSalesOrder('${o.id}')" class="px-4 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                <i data-lucide="truck" class="w-3.5 h-3.5"></i> Chốt Lên Xe
+              <button onclick="deliverSalesOrder('${o.id}')" class="w-full py-2.5 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+                <i data-lucide="truck" class="w-4 h-4"></i> Chốt Lên Xe Giao
               </button>
             </div>`;
         } else if (o.status === 'cho_thu') {
           footerHtml = `
             <div class="pt-2.5 border-t border-slate-100 space-y-2">
               ${isPartial ? `<div class="flex justify-between text-xs bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200"><span class="text-amber-800 font-bold">Đã gối đầu: ${fmtMoney(o.paidAmount)}</span><span class="text-rose-700 font-black">Còn thiếu: ${fmtMoney(remain)}</span></div>` : ''}
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1">
-                  <button onclick="openSalesOrderModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
-                  <button onclick="duplicateSalesOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold" title="Tạo đơn mới giống đơn này">Tạo lại</button>
-                  <button onclick="openSalesInvoiceModal('${o.customerId}', '${o.id}')" class="px-2 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">Hóa đơn</button>
-                  ${!isPartial ? `<button onclick="revertSalesOrderToDraft('${o.id}')" class="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Hoàn đơn về bước 1 (Đặt / Chờ đóng)">Hoàn chờ đóng</button>` : ''}
-                  ${!isPartial ? `<button onclick="deleteSalesOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="openSalesOrderModal('${o.id}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
+                  <button onclick="duplicateSalesOrder('${o.id}')" class="px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold" title="Tạo đơn mới giống đơn này">Tạo lại</button>
+                  <button onclick="openSalesInvoiceModal('${o.customerId}', '${o.id}')" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">Hóa đơn</button>
+                  ${!isPartial ? `<button onclick="revertSalesOrderToDraft('${o.id}')" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Hoàn đơn về bước 1 (Đặt / Chờ đóng)">Hoàn đóng</button>` : ''}
                 </div>
-                <button onclick="openCustPayModal('${o.customerId}', '${o.id}')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Thu Tiền
-                </button>
+                ${!isPartial ? `<button onclick="deleteSalesOrder('${o.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 shrink-0" title="Xóa đơn"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
               </div>
+              <button onclick="openCustPayModal('${o.customerId}', '${o.id}')" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5">
+                <i data-lucide="banknote" class="w-4 h-4"></i> Thu Tiền
+              </button>
             </div>`;
         } else {
           footerHtml = `
             <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
               <span>Thu xong: <b class="text-emerald-700">${fmtDateVN(o.paidDate || o.date)}</b></span>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="duplicateSalesOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold">Tạo lại</button>
-                <button onclick="openSalesInvoiceModal('${o.customerId}', '${o.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Hóa đơn</button>
-                <button onclick="openCustHistoryModal('${o.customerId}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Sổ thu</button>
+                <button onclick="duplicateSalesOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs">Tạo lại</button>
+                <button onclick="openSalesInvoiceModal('${o.customerId}', '${o.id}')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs">Hóa đơn</button>
+                <button onclick="openCustHistoryModal('${o.customerId}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ thu</button>
               </div>
             </div>`;
         }
@@ -5047,9 +5269,19 @@
             </div>
             ${footerHtml}
           </div>`;
-      }).join('');
+      }).join('') + (hiddenMoreOrders > 0 ? `
+        <div class="col-span-full text-center pt-1">
+          <button onclick="loadMoreSalesDone()" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm shadow-sm">
+            Xem thêm 30 đơn cũ hơn (còn ${hiddenMoreOrders} đơn)
+          </button>
+        </div>` : '');
       lucide.createIcons();
     }
+
+    window.loadMoreSalesDone = function() {
+      state.salesDoneLimit += 30;
+      renderSalesOrdersTab();
+    };
 
     window.copyPackingSummaryZalo = async function() {
       const q = normalizeVN(document.getElementById('so-search')?.value || '');
@@ -5173,15 +5405,15 @@
         }));
 
         if (order && order.status === 'cho_thu') {
-          actionBox.className = 'flex justify-end gap-2 pt-1';
+          actionBox.className = 'flex justify-end gap-2';
           actionBox.innerHTML = `
-            <button type="button" onclick="closeModal('modal-sales-order')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Hủy</button>
-            <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="px-6 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Lưu Thay Đổi Đơn Giao</button>`;
+            <button type="button" onclick="closeModal('modal-sales-order')" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Hủy</button>
+            <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Lưu Thay Đổi Đơn Giao</button>`;
         } else {
-          actionBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1';
+          actionBox.className = 'grid grid-cols-2 gap-2';
           actionBox.innerHTML = `
-            <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm">Lưu Đặt Hàng (Chờ Đóng)</button>
-            <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Chốt Lên Xe Giao Hàng</button>`;
+            <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Lưu Đặt (Chờ Đóng)</button>
+            <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Chốt Lên Xe Giao</button>`;
         }
       } else {
         document.getElementById('so-date').value = getDateStr(0);
@@ -5197,15 +5429,15 @@
         ];
         onSalesOrderCustomerChange();
 
-        actionBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1';
+        actionBox.className = 'grid grid-cols-2 gap-2';
         actionBox.innerHTML = `
-          <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm">Lưu Đặt Hàng (Chờ Đóng)</button>
-          <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Chốt Lên Xe Giao Hàng</button>`;
+          <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Lưu Đặt (Chờ Đóng)</button>
+          <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Chốt Lên Xe Giao</button>`;
       }
 
       renderSalesOrderItems();
       updateSalesOrderPreview();
-      document.getElementById('modal-sales-order').classList.remove('hidden');
+      openModal('modal-sales-order');
       lucide.createIcons();
     };
 
@@ -5309,6 +5541,21 @@
       });
       renderSalesOrderItems();
       updateSalesOrderPreview();
+      const listEl = document.getElementById('so-items-list');
+      if (listEl && listEl.lastElementChild) {
+        listEl.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+
+    window.appendPlusSalesLoose = function(idx) {
+      const inp = document.getElementById(`so-row-loose-${idx}`);
+      if (!inp) return;
+      const cur = inp.value.trim();
+      if (cur && !cur.endsWith('+')) {
+        inp.value = cur + '+';
+        updateSalesOrderItem(idx, 'looseKgExpr', inp.value);
+      }
+      inp.focus();
     };
 
     window.removeSalesOrderItem = function(idx) {
@@ -5417,21 +5664,27 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               ${isLe ? `
                 <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Số ký lẻ (VD: 15 hoặc 10+5)</label>
-                  <input type="text" inputmode="decimal" value="${escapeHtml(it.looseKgExpr)}" oninput="updateSalesOrderItem(${idx}, 'looseKgExpr', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-sm" />
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Số ký lẻ — bấm + để cộng mã</label>
+                  <div class="flex items-stretch gap-1">
+                    <input type="text" id="so-row-loose-${idx}" inputmode="decimal" value="${escapeHtml(it.looseKgExpr)}" placeholder="VD: 10+5" oninput="updateSalesOrderItem(${idx}, 'looseKgExpr', this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-sm" />
+                    <button type="button" onclick="appendPlusSalesLoose(${idx})" class="w-10 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-95 text-white font-black text-lg shrink-0" title="Cộng thêm mã">+</button>
+                  </div>
                 </div>
               ` : `
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 mb-1">Số bọc (${it.packType}kg)</label>
                   <div class="flex items-center gap-1">
-                    <button type="button" onclick="stepSalesOrderBags(${idx}, -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base shrink-0">−</button>
+                    <button type="button" onclick="stepSalesOrderBags(${idx}, -1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base shrink-0">−</button>
                     <input type="number" id="so-row-bags-${idx}" min="0" step="1" value="${it.bagCount}" oninput="updateSalesOrderItem(${idx}, 'bagCount', this.value)" class="w-full px-2 py-2 rounded-xl border border-slate-300 font-extrabold text-sm text-center" />
-                    <button type="button" onclick="stepSalesOrderBags(${idx}, 1)" class="w-9 h-9 rounded-xl bg-lotus-100 hover:bg-lotus-200 text-lotus-800 font-black text-base shrink-0">+</button>
+                    <button type="button" onclick="stepSalesOrderBags(${idx}, 1)" class="w-10 h-10 rounded-xl bg-lotus-100 hover:bg-lotus-200 text-lotus-800 font-black text-base shrink-0">+</button>
                   </div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 mb-1">Lẻ thêm (kg)</label>
-                  <input type="text" inputmode="decimal" value="${escapeHtml(it.looseKgExpr)}" placeholder="0" oninput="updateSalesOrderItem(${idx}, 'looseKgExpr', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm" />
+                  <div class="flex items-stretch gap-1">
+                    <input type="text" id="so-row-loose-${idx}" inputmode="decimal" value="${escapeHtml(it.looseKgExpr)}" placeholder="0" oninput="updateSalesOrderItem(${idx}, 'looseKgExpr', this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-200 font-bold text-sm" />
+                    <button type="button" onclick="appendPlusSalesLoose(${idx})" class="w-9 rounded-xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-black text-base shrink-0" title="Cộng thêm mã lẻ">+</button>
+                  </div>
                 </div>
               `}
               <div class="${isLe ? 'col-span-2 sm:col-span-2' : 'col-span-2 sm:col-span-1'}">
@@ -5666,7 +5919,7 @@
                     <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
                     ${getPayCycleBadgeHtml(c.payCycle)}
                   </div>
-                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.phone || 'Chưa có SĐT')}${c.defaultVehicle ? ` • <b class="text-lotus-700">${escapeHtml(c.defaultVehicle)}</b>` : ''}</p>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5">${renderPhoneBadge(c.phone)}${c.defaultVehicle ? `<span class="text-xs font-bold text-lotus-700 bg-lotus-50 px-2 py-0.5 rounded-lg border border-lotus-200/70">Xe: ${escapeHtml(c.defaultVehicle)}</span>` : ''}</div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button onclick="openCustomerModal('${c.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600" title="Sửa"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -5719,7 +5972,7 @@
           debtNote.classList.add('hidden');
         }
       }
-      document.getElementById('modal-customer').classList.remove('hidden');
+      openModal('modal-customer');
     };
 
     window.handleSaveCustomer = async function(e) {
@@ -5814,7 +6067,7 @@
 
       renderCustPayOrdersChecklist();
       setCustPayMode(preselectOrderId ? 'thu_gop' : (c.payCycle === 'thang' ? 'goi_dau' : 'thu_gop'));
-      document.getElementById('modal-cust-pay').classList.remove('hidden');
+      openModal('modal-cust-pay');
       lucide.createIcons();
     };
 
@@ -6101,7 +6354,7 @@
       if (!state.customers.some(x => x.id === custId)) return;
       state.custHistoryCustomerId = custId;
       renderCustHistoryContent(custId);
-      document.getElementById('modal-cust-history').classList.remove('hidden');
+      openModal('modal-cust-history');
     };
 
     window.cancelCustomerPayment = async function(payId) {
@@ -6181,7 +6434,7 @@
           updateInvoiceQuickRangeUI('custom');
           renderInvoiceOrderChecks();
           renderSalesInvoicePreview();
-          document.getElementById('modal-sales-invoice').classList.remove('hidden');
+          openModal('modal-sales-invoice');
           lucide.createIcons();
           return;
         }
@@ -6193,7 +6446,7 @@
         if (hasUnpaid) setInvoiceQuickRange('unpaid');
         else setInvoiceQuickRange('last_month');
       }
-      document.getElementById('modal-sales-invoice').classList.remove('hidden');
+      openModal('modal-sales-invoice');
       lucide.createIcons();
     };
 
@@ -6580,7 +6833,7 @@
             <p class="text-xs text-amber-700 font-bold mt-0.5">
               ${v.defaultRatePerKg > 0 ? `Cước: ${fmtMoney(v.defaultRatePerKg)}/kg` : ''}${v.defaultRatePerKg > 0 && v.defaultFlatFee > 0 ? ' • ' : ''}${v.defaultFlatFee > 0 ? `Trọn gói: ${fmtMoney(v.defaultFlatFee)}` : (v.defaultRatePerKg <= 0 ? 'Chưa đặt cước mặc định' : '')}
             </p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(v.driverPhone || '')}${v.driverPhone && v.note ? ' • ' : ''}${escapeHtml(v.note || '')}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-1.5">${v.driverPhone ? renderPhoneBadge(v.driverPhone) : ''}${v.note ? `<span class="text-[11px] text-slate-500">${escapeHtml(v.note)}</span>` : ''}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="openVehicleModal('${v.id}')" class="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700"><i data-lucide="pencil" class="w-4 h-4"></i></button>
@@ -6615,7 +6868,7 @@
       document.getElementById('veh-rate').value = v ? (v.defaultRatePerKg || 0) : 1000;
       document.getElementById('veh-flat').value = v ? (v.defaultFlatFee || 0) : 0;
       document.getElementById('veh-note').value = v ? (v.note || '') : '';
-      document.getElementById('modal-vehicle').classList.remove('hidden');
+      openModal('modal-vehicle');
     };
 
     window.handleSaveVehicle = async function(e) {
@@ -7198,14 +7451,11 @@
     window.renderSalesReportsTab = renderSalesReportsTab;
     window.renderSalesInvoicePreview = renderSalesInvoicePreview;
 
-    // Đóng modal nhanh bằng phím Esc hoặc chạm ra ngoài nền tối
-    const dismissibleModals = [
-      'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
-      'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
-      'modal-sales-order', 'modal-customer', 'modal-cust-pay',
-      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice'
+    // Chỉ cho chạm ra nền tối để đóng ở các modal XEM (lịch sử/in phiếu), CHẶN đóng nhầm ở modal nhập liệu
+    const viewOnlyBackdropModals = [
+      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice'
     ];
-    dismissibleModals.forEach(id => {
+    viewOnlyBackdropModals.forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('click', (ev) => {
@@ -7220,7 +7470,8 @@
           document.getElementById('confirm-cancel')?.click();
           return;
         }
-        dismissibleModals.forEach(id => {
+        ALL_MODAL_IDS.forEach(id => {
+          if (id === 'modal-confirm') return;
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) closeModal(id);
         });
